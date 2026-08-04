@@ -4,16 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DANDELION — a field of moving code</title>
-<meta name="description" content="A dandelion made of unreadable code. Hover and the characters part around your cursor, then drift back into shape." />
+<meta name="description" content="A dandelion made of unreadable code. Hover and its petals scatter on the wind, then slowly grow back." />
 <style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap');
 
 :root{
-  --bg:#0a0a0b;
-  --bone:#dcdacf;
-  --dim:#6b6a61;
-  --dimmer:#3a3a34;
-  --accent:#c7d98a;
+  --bg:#0a0a0b; --bone:#dcdacf; --dim:#6b6a61; --dimmer:#3a3a34; --accent:#c7d98a;
   --mono:'JetBrains Mono','SFMono-Regular','Cascadia Code',Menlo,Consolas,ui-monospace,monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -24,7 +20,7 @@ a{color:inherit;text-decoration:none}
 
 #field{position:fixed;inset:0;z-index:0;display:block;cursor:crosshair}
 .shell{position:relative;z-index:2;pointer-events:none}
-.shell a,.shell input,.shell button,.shell .bar{pointer-events:auto}
+.shell a,.shell input,.shell button{pointer-events:auto}
 .wrap{width:min(1080px,92vw);margin-inline:auto}
 
 .bar{position:fixed;top:0;left:0;width:100%;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,42px);font-size:12px;letter-spacing:.18em;text-transform:uppercase;mix-blend-mode:difference;color:#fff;pointer-events:none}
@@ -32,12 +28,10 @@ a{color:inherit;text-decoration:none}
 .bar .r{display:flex;gap:22px}
 .bar .r span{opacity:.7}
 
-.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;padding-top:13vh}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;padding-top:12vh}
 .hero__kicker{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--dim);margin-bottom:22px}
 .hero__kicker b{color:var(--accent);font-weight:400}
 .hero__title{font-weight:300;font-size:clamp(30px,8vw,86px);letter-spacing:.34em;line-height:1;text-indent:.34em;color:var(--bone);white-space:nowrap}
-.hero__sub{margin-top:26px;max-width:46ch;color:var(--dim);font-size:13.5px;line-height:1.8}
-.hero__sub kbd{font:inherit;color:var(--bone);border:1px solid var(--dimmer);border-radius:4px;padding:1px 7px;font-size:12px}
 .hero__meta{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.16em;color:var(--dim)}
 .hero__meta b{color:var(--accent);font-weight:400}
 .hero__cue{position:absolute;bottom:30px;right:clamp(16px,4vw,42px);font-size:11px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
@@ -79,48 +73,46 @@ footer{position:relative;z-index:2;padding:60px 0 46px;border-top:1px solid var(
 
 <div class="bar">
   <b>DANDELION<span style="color:var(--accent)">*</span></b>
-  <div class="r"><span>field.of.moving.code</span><span>[ 002 ]</span></div>
+  <div class="r"><span>field.of.moving.code</span><span>[ 003 ]</span></div>
 </div>
 
 <div class="shell">
   <header class="hero">
-    <div class="hero__kicker">taraxacum · <b>hover to disturb</b></div>
+    <div class="hero__kicker">taraxacum · <b>hover to scatter</b></div>
     <h1 class="hero__title" id="title">DANDELION</h1>
-    <p class="hero__sub">A dandelion built from unreadable code. Move the <kbd>cursor</kbd> into it — the characters part and swirl away from you, then spring back into shape. It never stops breathing.</p>
-    <div class="hero__meta">glyphs&nbsp; <b id="count">—</b>&nbsp; · &nbsp;moving&nbsp; <b id="moving">0%</b></div>
+    <div class="hero__meta">petals&nbsp; <b id="count">—</b>&nbsp;/&nbsp;<span id="total">0</span></div>
     <div class="hero__cue">scroll ↓</div>
   </header>
 
   <section class="sec sec--tint">
     <div class="wrap">
       <span class="tag reveal">what you are looking at</span>
-      <h2 class="h2 reveal">A flower whose every petal is a <em>character</em> that wants to go home.</h2>
-      <p class="lede reveal">Hundreds of code glyphs are pinned to invisible positions that form a dandelion. Each one is held there by a spring. Your cursor is a repulsor — get close and it shoves the nearest glyphs outward with a little swirl, and they scramble into new characters. Pull away and the springs win: the flower re-assembles.</p>
+      <h2 class="h2 reveal">A blowball whose every seed is a <em>character</em>.</h2>
+      <p class="lede reveal">Hundreds of code glyphs radiate from a single point into the shape of a dandelion clock. Bring your cursor near and the seeds closest to it tear loose and ride the wind away — the flower goes bald where you touched it. Leave it alone and, a few seconds later, new seeds grow back out from the centre until it is whole again.</p>
       <div class="ascii-box reveal">
-<pre>   glyph := { <b>ch</b>, home(x,y), pos(x,y), vel }
-   ──────────────────────────────────────────────
-   each frame:
-       f  = <b>spring</b>(home - pos)          // wants home
-       f += <b>repel</b>(cursor)  + swirl      // you push it
-       if near(cursor):  ch = <b>random_code()</b>
-       vel = (vel + f) * damping
-       pos += vel                        // never settles fully</pre>
-        <p>That's the whole trick — no seeds leave, they just get bothered and recover.</p>
+<pre>   seed := { <b>ch</b>, home(r,angle), pos, vel, state }
+   ─────────────────────────────────────────────────
+   on       : sits on the clock, sways, waits
+   <b>hover</b>    : nearby seeds → detach, catch the wind
+   flying   : drift + fade, then mark <b>gone</b>
+   gone     : after 2–5s → <b>regrow</b> from the centre
+</pre>
+        <p>No seed is lost for good — the bloom always refills.</p>
       </div>
     </div>
   </section>
 
   <section class="sec sec--tint">
     <div class="wish">
-      <span class="tag reveal" style="display:block;margin-bottom:20px">shake the whole thing</span>
+      <span class="tag reveal" style="display:block;margin-bottom:20px">blow it all at once</span>
       <div class="wish__frame reveal">
-        <div class="wish__label">disturb( )</div>
+        <div class="wish__label">make_a_wish( )</div>
         <div class="wish__row">
           <span class="p">&gt;</span>
-          <input id="wishInput" type="text" maxlength="80" placeholder="type anything and press enter to ripple the flower" aria-label="Message" />
+          <input id="wishInput" type="text" maxlength="80" placeholder="type a wish and press enter — the whole clock lifts off" aria-label="Wish" />
           <span class="blink">▋</span>
         </div>
-        <div class="wish__hint" id="wishHint">enter sends a shockwave through every glyph — then it reforms.</div>
+        <div class="wish__hint" id="wishHint">every seed scatters, then the flower grows back.</div>
       </div>
     </div>
   </section>
@@ -134,11 +126,11 @@ footer{position:relative;z-index:2;padding:60px 0 46px;border-top:1px solid var(
       A general nod to ASCII / monospace web art.
     </div>
     <div>
-<pre>       0  /   #   1
-     $   \  |  /   %        hover me
-   *  1 --( o )-- /  0      up there ↑
-     %   / | \   1
-       #   \   0  *</pre>
+<pre>        .  '   *   .
+     '  .\  |  /.  '        hover me
+   *  . `--( o )--` .  *     up there ↑
+     .  ./  |  \.  '
+        '   .   '  .</pre>
     </div>
   </div>
 </footer>
@@ -148,122 +140,159 @@ footer{position:relative;z-index:2;padding:60px 0 46px;border-top:1px solid var(
   "use strict";
   var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   var cv=document.getElementById('field'), ctx=cv.getContext('2d');
-  var W=0,H=0,DPR=1,FS=15;
-  var cx=0,cy=0,maxR=0, stemBottom=0;
+  var W=0,H=0,DPR=1,FS=13;
+  var cx=0,cy=0,maxR=0,stemBottom=0;
   var pts=[], N=0;
-  var mouse={x:-1e5,y:-1e5};
-  var CODE='01/\\<>{}()[]=+-*#$%&|;:.^~?!';
-  function glyph(){ return CODE[(Math.random()*CODE.length)|0]; }
+  var mouse={x:-1e5,y:-1e5,speed:0};
+  var SEED=['*','*','#','%','&','x','+','o'];      // brighter tips (code-ish)
+  var FIL =['.','.',"'",'`',':',',',';','-','·'];  // faint filament dust
+  function pick(a){ return a[(Math.random()*a.length)|0]; }
 
   function resize(){
     DPR=Math.min(2,window.devicePixelRatio||1);
     W=innerWidth; H=innerHeight;
     cv.style.width=W+'px'; cv.style.height=H+'px';
     cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0);
-    FS=Math.max(11,Math.min(16,W/100));
+    FS=Math.max(10,Math.min(14,W/110));
     ctx.textAlign='center'; ctx.textBaseline='middle';
-    cx=W*0.5; cy=H*0.60; maxR=Math.min(W,H)*0.2; stemBottom=H*0.99;
+    cx=W*0.5; cy=H*0.58; maxR=Math.min(W,H)*0.27; stemBottom=H*1.0;
     build();
   }
 
   function build(){
     pts.length=0;
-    // radial filaments → a spiky dandelion puff
-    var area=maxR*maxR;
-    var rays=Math.max(60, Math.min(150, Math.round(area/260)));
-    var steps=6;
+    var big = W>=760;
+    var rays = big?120:70;
+    var steps = big?12:8;                 // dots per filament → density
     for(var i=0;i<rays;i++){
-      var ang=(i/rays)*Math.PI*2 + (Math.random()-0.5)*0.05;
-      for(var j=0;j<steps;j++){
-        var tt=(j+0.6)/steps;
-        var rr=maxR*tt*(0.9+Math.random()*0.2);
-        pts.push({ang:ang, rr:rr, ch:glyph(), x:cx+Math.cos(ang)*rr, y:cy+Math.sin(ang)*rr*0.94,
-                   vx:0,vy:0, dist:0, tip:(j===steps-1), scr:Math.random()*100, stem:false});
+      var ang=(i/rays)*Math.PI*2 + (Math.random()-0.5)*0.03;
+      var len=maxR*(0.86+Math.random()*0.2);   // organic radius per ray
+      for(var j=1;j<=steps;j++){
+        var t=j/steps;
+        var r=len*Math.pow(t,0.9);              // pack denser toward the rim
+        var seed=(j>=steps-1);
+        pts.push({ang:ang, r:r, ch: seed?pick(SEED):pick(FIL), seed:seed,
+                  state:'on', x:cx+Math.cos(ang)*r, y:cy+Math.sin(ang)*r*0.95,
+                  vx:0,vy:0, a:1, sway:Math.random()*6.28, regrow:0,
+                  accent: seed && Math.random()<0.16, stem:false});
       }
     }
-    // stem (vertical code)
-    for(var y=cy+maxR*0.55; y<stemBottom; y+=FS*1.15){
-      pts.push({sx:cx, y0:y, ch:(Math.random()<0.5?'|':glyph()), x:cx, y:y, vx:0,vy:0, dist:0, tip:false, scr:Math.random()*100, stem:true});
+    // dense little core (receptacle)
+    for(var c=0;c<14;c++){
+      var aa=Math.random()*6.28, rr=Math.random()*maxR*0.1;
+      pts.push({ang:aa,r:rr,ch:pick(FIL),seed:false,state:'on',x:cx+Math.cos(aa)*rr,y:cy+Math.sin(aa)*rr,vx:0,vy:0,a:1,sway:Math.random()*6.28,regrow:0,accent:false,stem:false});
+    }
+    // stem (stays put)
+    for(var y=cy+maxR*0.5; y<stemBottom; y+=FS*1.15){
+      pts.push({sx:cx,y0:y,ch:(Math.random()<0.55?'|':pick(FIL)),seed:false,state:'stem',x:cx,y:y,vx:0,vy:0,a:1,sway:0,regrow:0,accent:false,stem:true});
     }
     N=pts.length;
-    var c=document.getElementById('count'); if(c) c.textContent=N;
+    var tot=document.getElementById('total'); if(tot) tot.textContent=N;
   }
 
+  function detach(p, ex){
+    if(p.state!=='on') return;
+    p.state='fly';
+    var ang=Math.atan2(p.y-mouse.y, p.x-mouse.x);
+    var sp=50+Math.random()*60+ (mouse.speed*2);
+    p.vx=Math.cos(ang)*sp*0.5 + 46 + (ex?ex.x:0);   // away from cursor + breeze
+    p.vy=Math.sin(ang)*sp*0.5 - 26 + (ex?ex.y:0);
+  }
   function shockwave(power){
-    for(var i=0;i<pts.length;i++){
-      var p=pts[i]; var dx=p.x-cx, dy=p.y-cy, d=Math.hypot(dx,dy)||1;
-      p.vx+=dx/d*power; p.vy+=dy/d*power - power*0.2; p.ch=glyph(); p.dist=1;
+    for(var i=0;i<pts.length;i++){ var p=pts[i]; if(p.state!=='on') continue;
+      var dx=p.x-cx, dy=p.y-cy, d=Math.hypot(dx,dy)||1;
+      p.state='fly'; p.vx=dx/d*power; p.vy=dy/d*power - power*0.25; p.ch=p.seed?pick(SEED):pick(FIL);
     }
   }
 
-  var lastT=0, tGlobal=0;
+  var lastT=0;
   function frame(t){
-    var dt=(t-lastT)||16; lastT=t; var dtf=Math.max(0.5,Math.min(2, dt/16.67)); tGlobal=t;
+    var dt=(t-lastT)||16; lastT=t; var dtf=Math.max(0.5,Math.min(2,dt/16.67));
+    mouse.speed*=Math.pow(0.85,dtf);
     ctx.clearRect(0,0,W,H);
 
-    // whole flower breathes + slowly rotates → alive at idle
-    var spin = reduce?0:Math.sin(t*0.00026)*0.07;
-    var breath = reduce?1:(1+Math.sin(t*0.0008)*0.02);
+    var spin = reduce?0:Math.sin(t*0.00022)*0.06;
+    var breath = reduce?1:(1+Math.sin(t*0.0007)*0.02);
+    var DET=maxR*0.62, breeze=30+Math.sin(t*0.0004)*16, on=0;
 
-    var K=0.075, DAMP=0.80, RAD=Math.max(80,maxR*0.9), moving=0;
-
-    // head marker
+    // centre mark
     ctx.font=FS+'px '+font();
     ctx.fillStyle='rgba(199,217,138,.85)';
     ctx.fillText('o', cx, cy);
 
     for(var i=0;i<pts.length;i++){
       var p=pts[i];
-      // home position (idle motion baked in)
-      var hx,hy;
-      if(p.stem){ hx=p.sx+Math.sin(p.y0*0.02+t*0.0005)*5; hy=p.y0; }
-      else{ var a=p.ang+spin, r=p.rr*breath; hx=cx+Math.cos(a)*r; hy=cy+Math.sin(a)*r*0.94; }
 
-      // cursor repulsion + swirl
-      var dx=p.x-mouse.x, dy=p.y-mouse.y, d=Math.hypot(dx,dy);
-      if(d<RAD){
-        var f=(1-d/RAD); var nx=dx/(d||1), ny=dy/(d||1);
-        p.vx += (nx*f*7 + (-ny)*f*4)*dtf;   // push out + tangential swirl
-        p.vy += (ny*f*7 + ( nx)*f*4)*dtf;
-        p.dist=Math.max(p.dist,f);
-        if(!reduce && Math.random()<f*0.25) p.ch=glyph();
+      if(p.state==='stem'){
+        var hx=p.sx+Math.sin(p.y0*0.02+t*0.0005)*5;
+        p.x+=(hx-p.x)*Math.min(1,0.2*dtf);
+        ctx.fillStyle='rgba(150,155,120,'+(0.5)+')';
+        ctx.fillText(p.ch, p.x, p.y0);
+        continue;
       }
-      // spring home
-      p.vx += (hx-p.x)*K*dtf;
-      p.vy += (hy-p.y)*K*dtf;
-      var damp=Math.pow(DAMP,dtf);
-      p.vx*=damp; p.vy*=damp;
-      p.x+=p.vx*dtf; p.y+=p.vy*dtf;
-      p.dist*=Math.pow(0.9,dtf);
-      if(p.dist>0.05) moving++;
 
-      // idle glyph flicker
-      if(!reduce && (p.scr+=dtf)>90 && Math.random()<0.02){ p.ch=glyph(); p.scr=0; }
+      if(p.state==='on'){
+        var a=p.ang+spin, r=p.r*breath;
+        var hx=cx+Math.cos(a)*r + (reduce?0:Math.sin(t*0.001+p.sway)*0.8);
+        var hy=cy+Math.sin(a)*r*0.95 + (reduce?0:Math.cos(t*0.0012+p.sway)*0.8);
+        p.x+=(hx-p.x)*Math.min(1,0.22*dtf);
+        p.y+=(hy-p.y)*Math.min(1,0.22*dtf);
+        p.a+=(1-p.a)*Math.min(1,0.06*dtf);
+        // hover peels seeds loose (gradually)
+        if(!reduce){
+          var dx=p.x-mouse.x, dy=p.y-mouse.y, d=Math.hypot(dx,dy);
+          if(d<DET){ var f=1-d/DET; if(Math.random() < f*(0.05+mouse.speed*0.02)*dtf) detach(p); }
+        }
+        if(p.a>0.3) on++;
+      }
+      else if(p.state==='fly'){
+        if(!reduce){
+          p.vx+=breeze*dtf; p.vy+=-8*dtf;
+          p.vx+=Math.sin(p.y*0.01+t*0.001)*20*dtf;
+          p.vy+=Math.cos(p.x*0.01+t*0.0013)*12*dtf;
+          var mx=p.x-mouse.x,my=p.y-mouse.y,d2=mx*mx+my*my,RR=150;
+          if(d2<RR*RR){ var dd=Math.sqrt(d2)||1,ff=(1-dd/RR)*mouse.speed*5; p.vx+=mx/dd*ff; p.vy+=my/dd*ff; }
+          p.vx*=Math.pow(0.99,dtf); p.vy*=Math.pow(0.99,dtf);
+          p.x+=p.vx*dtf; p.y+=p.vy*dtf;
+          p.a-=0.006*dtf;
+        } else { p.a-=0.05; }
+        if(p.a<=0 || p.x<-40||p.x>W+40||p.y<-40){ p.state='gone'; p.regrow=t + 2000 + Math.random()*3500; p.a=0; }
+      }
+      else if(p.state==='gone'){
+        if(t>=p.regrow){ p.state='on'; p.ch=p.seed?pick(SEED):pick(FIL);
+          p.x=cx+(Math.random()-0.5)*16; p.y=cy+(Math.random()-0.5)*16; p.a=0; }
+        continue;
+      }
 
-      // draw — dim gray at rest, brighten + accent when disturbed; tips a bit brighter
-      var b=0.5 + (p.tip?0.18:0) + p.dist*0.5;
+      // draw
+      if(p.a<=0.02) continue;
+      var b = p.seed ? (0.62 + (p.state==='fly'?0:0.12)) : 0.42;
+      b*=p.a;
       var col;
-      if(p.dist>0.12){ // lerp gray→accent
-        var m=Math.min(1,p.dist*1.3);
-        col='rgba('+((178+(199-178)*m)|0)+','+((178+(217-178)*m)|0)+','+((165+(138-165)*m)|0)+','+Math.min(1,b)+')';
-      } else col='rgba(178,178,166,'+Math.min(1,b)+')';
+      if(p.accent) col='rgba(199,217,138,'+Math.min(1,b+0.15)+')';
+      else if(p.seed) col='rgba(214,212,200,'+Math.min(1,b)+')';
+      else col='rgba(150,150,140,'+Math.min(1,b)+')';
       ctx.fillStyle=col;
       ctx.fillText(p.ch, p.x, p.y);
     }
 
-    var mv=document.getElementById('moving'); if(mv) mv.textContent=Math.round(moving/N*100)+'%';
+    var cel=document.getElementById('count'); if(cel) cel.textContent=on;
     requestAnimationFrame(frame);
   }
 
   var _f=null; function font(){ if(!_f)_f=getComputedStyle(document.body).fontFamily; return _f; }
 
-  addEventListener('pointermove',function(e){ mouse.x=e.clientX; mouse.y=e.clientY; },{passive:true});
-  addEventListener('pointerleave',function(){ mouse.x=-1e5; mouse.y=-1e5; });
+  addEventListener('pointermove',function(e){
+    var nx=e.clientX,ny=e.clientY;
+    mouse.speed=Math.hypot(nx-(mouse.x<0?nx:mouse.x), ny-(mouse.y<0?ny:mouse.y));
+    mouse.x=nx; mouse.y=ny;
+  },{passive:true});
+  addEventListener('pointerleave',function(){ mouse.x=-1e5; mouse.y=-1e5; mouse.speed=0; });
   addEventListener('pointerdown',function(e){ mouse.x=e.clientX; mouse.y=e.clientY; shockwave(70); });
 
   var wi=document.getElementById('wishInput'), wh=document.getElementById('wishHint');
   if(wi){ wi.addEventListener('keydown',function(e){
-    if(e.key==='Enter' && wi.value.trim()){ shockwave(150); wh.innerHTML='rippled · <b>“'+wi.value.trim().replace(/[<>&]/g,'')+'”</b>'; wi.value=''; }
+    if(e.key==='Enter' && wi.value.trim()){ shockwave(150); wh.innerHTML='sent · <b>“'+wi.value.trim().replace(/[<>&]/g,'')+'”</b> — the flower will grow back.'; wi.value=''; }
   });}
 
   // title decode
