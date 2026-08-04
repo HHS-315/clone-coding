@@ -32,7 +32,7 @@ a{color:inherit;text-decoration:none}
 .bar .r{display:flex;gap:22px}
 .bar .r span{opacity:.7}
 
-.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;padding-top:13vh}
 .hero__kicker{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--dim);margin-bottom:22px}
 .hero__kicker b{color:var(--accent);font-weight:400}
 .hero__title{font-weight:300;font-size:clamp(30px,8vw,86px);letter-spacing:.34em;line-height:1;text-indent:.34em;color:var(--bone);white-space:nowrap}
@@ -157,11 +157,12 @@ footer{position:relative;z-index:2;padding:60px 0 46px;border-top:1px solid var(
 
   function resize(){
     DPR=Math.min(2,window.devicePixelRatio||1);
-    W=cv.clientWidth=innerWidth; H=cv.clientHeight=innerHeight;
-    cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
-    FS=Math.max(11,Math.min(15,W/100));
+    W=innerWidth; H=innerHeight;
+    cv.style.width=W+'px'; cv.style.height=H+'px';
+    cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0);
+    FS=Math.max(11,Math.min(16,W/100));
     ctx.textAlign='center'; ctx.textBaseline='middle';
-    cx=W*0.5; cy=H*0.45; maxR=Math.min(W,H)*0.18; stemBottom=H*0.985;
+    cx=W*0.5; cy=H*0.60; maxR=Math.min(W,H)*0.2; stemBottom=H*0.99;
     build();
   }
 
@@ -240,12 +241,12 @@ footer{position:relative;z-index:2;padding:60px 0 46px;border-top:1px solid var(
       if(!reduce && (p.scr+=dtf)>90 && Math.random()<0.02){ p.ch=glyph(); p.scr=0; }
 
       // draw — dim gray at rest, brighten + accent when disturbed; tips a bit brighter
-      var b=0.30 + (p.tip?0.12:0) + p.dist*0.68;
+      var b=0.5 + (p.tip?0.18:0) + p.dist*0.5;
       var col;
       if(p.dist>0.12){ // lerp gray→accent
         var m=Math.min(1,p.dist*1.3);
-        col='rgba('+((150+(199-150)*m)|0)+','+((150+(217-150)*m)|0)+','+((140+(138-140)*m)|0)+','+Math.min(1,b)+')';
-      } else col='rgba(150,150,140,'+Math.min(1,b)+')';
+        col='rgba('+((178+(199-178)*m)|0)+','+((178+(217-178)*m)|0)+','+((165+(138-165)*m)|0)+','+Math.min(1,b)+')';
+      } else col='rgba(178,178,166,'+Math.min(1,b)+')';
       ctx.fillStyle=col;
       ctx.fillText(p.ch, p.x, p.y);
     }
