@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DANDELION — an ascii wish field</title>
+<meta name="description" content="An ASCII-art dandelion that scatters when you breathe on it. Move the cursor, click, or scroll to blow the seeds away." />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap');
+
+:root{
+  --bg:#0a0a0b;
+  --bone:#dcdacf;
+  --dim:#6b6a61;
+  --dimmer:#3a3a34;
+  --accent:#c7d98a;      /* pale chartreuse — living green */
+  --warm:#e7d7a0;
+  --mono:'JetBrains Mono','SFMono-Regular','Cascadia Code',Menlo,Consolas,ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased}
+body{
+  background:var(--bg);color:var(--bone);
+  font-family:var(--mono);font-weight:300;font-size:15px;line-height:1.7;
+  letter-spacing:.02em;overflow-x:hidden;
+}
+::selection{background:var(--accent);color:#0a0a0b}
+a{color:inherit;text-decoration:none}
+
+/* the seed field lives behind everything */
+#field{position:fixed;inset:0;z-index:0;display:block}
+
+.shell{position:relative;z-index:2}
+.wrap{width:min(1080px,92vw);margin-inline:auto}
+
+/* ---- top bar ---- */
+.bar{position:fixed;top:0;left:0;width:100%;z-index:5;display:flex;justify-content:space-between;align-items:center;
+  padding:18px clamp(16px,4vw,42px);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  mix-blend-mode:difference;color:#fff}
+.bar b{font-weight:500}
+.bar .r{display:flex;gap:22px;color:#fff}
+.bar .r span{opacity:.7}
+
+/* ---- hero ---- */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative}
+.hero__kicker{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--dim);margin-bottom:22px}
+.hero__kicker b{color:var(--accent);font-weight:400}
+.hero__title{font-weight:300;font-size:clamp(30px,8vw,86px);letter-spacing:.34em;line-height:1;text-indent:.34em;
+  color:var(--bone);white-space:nowrap}
+.hero__sub{margin-top:26px;max-width:44ch;color:var(--dim);font-size:13.5px;line-height:1.75}
+.hero__sub kbd{font:inherit;color:var(--bone);border:1px solid var(--dimmer);border-radius:4px;padding:1px 7px;font-size:12px}
+.hero__counter{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.16em;color:var(--dim)}
+.hero__counter b{color:var(--accent);font-weight:400}
+.hero__cue{position:absolute;bottom:30px;right:clamp(16px,4vw,42px);font-size:11px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+
+/* ---- generic section ---- */
+.sec{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:clamp(80px,14vh,160px) 0;position:relative}
+.sec--tint{background:linear-gradient(180deg,rgba(10,10,11,0) 0%,rgba(10,10,11,.72) 18%,rgba(10,10,11,.72) 82%,rgba(10,10,11,0) 100%)}
+.tag{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent)}
+.tag::before{content:"// "}
+.h2{font-weight:300;font-size:clamp(24px,4.4vw,46px);line-height:1.18;letter-spacing:.02em;margin:18px 0 22px;max-width:22ch}
+.h2 em{font-style:normal;color:var(--accent)}
+.lede{color:var(--dim);max-width:56ch;font-size:14.5px}
+
+/* ascii framed box */
+.ascii-box{border:1px solid var(--dimmer);border-radius:6px;padding:26px 26px 30px;background:rgba(20,20,22,.5);backdrop-filter:blur(2px);max-width:70ch}
+.ascii-box pre{font-family:var(--mono);color:var(--dim);font-size:12px;line-height:1.35;white-space:pre;overflow-x:auto;margin-bottom:14px}
+.ascii-box pre b{color:var(--accent);font-weight:400}
+
+/* facts grid */
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--dimmer);border:1px solid var(--dimmer);border-radius:6px;overflow:hidden;margin-top:40px;max-width:70ch}
+@media(max-width:640px){.facts{grid-template-columns:1fr}}
+.fact{background:var(--bg);padding:24px 22px}
+.fact b{display:block;font-weight:400;font-size:clamp(26px,4vw,40px);color:var(--bone)}
+.fact span{color:var(--dim);font-size:12.5px}
+.fact b i{font-style:normal;color:var(--accent)}
+
+/* wish console */
+.wish{width:min(640px,92vw);margin-inline:auto;text-align:center}
+.wish__frame{border:1px solid var(--dimmer);border-radius:8px;background:rgba(16,16,18,.6);backdrop-filter:blur(3px);padding:30px 26px}
+.wish__label{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-bottom:16px}
+.wish__row{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--dimmer);padding-bottom:10px}
+.wish__row .p{color:var(--accent)}
+.wish__row input{flex:1;background:transparent;border:none;outline:none;color:var(--bone);font:inherit;font-size:16px}
+.wish__row input::placeholder{color:var(--dimmer)}
+.wish__hint{margin-top:14px;font-size:12px;color:var(--dim);min-height:1.4em}
+.wish__hint b{color:var(--accent);font-weight:400}
+.blink{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+footer{position:relative;z-index:2;padding:60px 0 46px;border-top:1px solid var(--dimmer);background:rgba(10,10,11,.85)}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:12px;color:var(--dim);line-height:1.9}
+.foot a{color:var(--accent)}
+.foot pre{color:var(--dimmer);font-size:11px;line-height:1.25}
+
+@media(prefers-reduced-motion:reduce){.blink{animation:none}}
+</style>
+</head>
+<body>
+
+<canvas id="field" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <b>DANDELION<span style="color:var(--accent)">*</span></b>
+  <div class="r"><span>ascii.wish.field</span><span>[ 001 ]</span></div>
+</div>
+
+<div class="shell">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero__kicker">taraxacum · <b>make a wish</b></div>
+    <h1 class="hero__title" id="title">DANDELION</h1>
+    <p class="hero__sub">A field of seeds drawn entirely from characters. Sweep the <kbd>cursor</kbd> through it, <kbd>click</kbd> to puff, or just <kbd>scroll</kbd> — the wind does the rest. When the last seed leaves, it grows again.</p>
+    <div class="hero__counter">seeds on the stem&nbsp; <b id="count">—</b></div>
+    <div class="hero__cue">scroll ↓</div>
+  </header>
+
+  <!-- ABOUT -->
+  <section class="sec sec--tint">
+    <div class="wrap">
+      <span class="tag reveal">what you are looking at</span>
+      <h2 class="h2 reveal">Every seed here is one <em>character</em>, carried by a field of pretend wind.</h2>
+      <p class="lede reveal">No images, no sprites. The flower, the stem, the drifting pappus — all of it is monospace glyphs painted onto a canvas each frame, nudged by turbulence, buoyancy, and wherever your cursor happens to be. A small physics engine pretending to be a breeze.</p>
+
+      <div class="ascii-box reveal" style="margin-top:40px">
+<pre>   seed := { <b>char</b>: "*",  x, y,  vx, vy,  life }
+   wind := breeze + turbulence(t) + repel(cursor)
+   ─────────────────────────────────────────────
+   while (<b>attached</b> &gt; 0):
+       if cursor.near(seed) and cursor.fast:  <b>detach()</b>
+       drift(seed, wind)
+   when (attached == 0):  <b>regrow()</b></pre>
+        <p style="color:var(--dim);font-size:13px;margin:0">Roughly what the loop behind this page is doing, minus the bookkeeping.</p>
+      </div>
+
+      <div class="facts reveal">
+        <div class="fact"><b id="f-total"><i>0</i></b><span>seeds in a full head</span></div>
+        <div class="fact"><b><i>1</i> char</b><span>per seed, per filament dot</span></div>
+        <div class="fact"><b>~<i>60</i>fps</b><span>transform &amp; opacity only</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WISH -->
+  <section class="sec sec--tint">
+    <div class="wish">
+      <span class="tag reveal" style="display:block;margin-bottom:20px">the point of a dandelion</span>
+      <div class="wish__frame reveal">
+        <div class="wish__label">make_a_wish( )</div>
+        <div class="wish__row">
+          <span class="p">&gt;</span>
+          <input id="wishInput" type="text" maxlength="80" placeholder="type something you hope for, then press enter" aria-label="Your wish" />
+          <span class="blink">▋</span>
+        </div>
+        <div class="wish__hint" id="wishHint">the whole head lifts off when you send it.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap foot">
+    <div>
+      <b style="color:var(--bone)">DANDELION*</b> — an ascii wish field.<br/>
+      Original work, no external art or libraries.<br/>
+      Aesthetic nods to monospace / ASCII web art in general.
+    </div>
+    <div>
+<pre>        *  .    '   *
+     '   \  |  /  .        released:
+   *  . --( o )-- '  *      <span id="released" style="color:var(--accent)">0</span> seeds
+     .   / | \    *
+        '   .   *  '</pre>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var cv = document.getElementById('field'), ctx = cv.getContext('2d');
+  var W=0,H=0,DPR=1, FS=15;                 // font size for glyphs
+  var head={x:0,y:0}, stemBottom=0, R=0;    // dandelion geometry
+  var seeds=[], TOTAL=0, released=0, growT=1; // growT: 0..1 grow-in
+  var mouse={x:-1e4,y:-1e4,px:-1e4,py:-1e4,speed:0};
+  var GLYPH=['*','*','+','.',"'",'x','·'];
+
+  function resize(){
+    DPR=Math.min(2, window.devicePixelRatio||1);
+    W=cv.clientWidth=innerWidth; H=cv.clientHeight=innerHeight;
+    cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+    FS = Math.max(12, Math.min(16, W/90));
+    head.x=W*0.5; head.y=H*0.46; stemBottom=H*0.98;
+    R = Math.min(W,H)*0.16;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    build();
+  }
+
+  function build(){
+    // sunflower / golden-angle distribution → a round puff
+    var N = Math.round(Math.min(190, Math.max(90, (R*R)/70)));
+    TOTAL=N; seeds.length=0;
+    var GA=2.399963229;
+    for(var i=0;i<N;i++){
+      var r = R*Math.sqrt((i+0.5)/N);
+      var a = i*GA;
+      seeds.push({
+        ba:a, br:r,                       // base angle/radius on the head
+        ch: GLYPH[(Math.random()*GLYPH.length)|0],
+        att:true, x:0,y:0, vx:0,vy:0, life:1, sway:Math.random()*6.28,
+        accent: Math.random()<0.16
+      });
+    }
+    var ft=document.getElementById('f-total'); if(ft) ft.innerHTML='<i>'+N+'</i>';
+    growT = reduce?1:0;
+  }
+
+  function attachedCount(){ var c=0; for(var i=0;i<seeds.length;i++) if(seeds[i].att) c++; return c; }
+
+  function detach(s, extra){
+    if(!s.att) return; s.att=false; released++;
+    var ang=Math.atan2(s.y-head.y, s.x-head.x);
+    var out=40+Math.random()*70;
+    s.vx=Math.cos(ang)*out*0.4 + 40 + (extra?extra.x:0);
+    s.vy=Math.sin(ang)*out*0.4 - 20 + (extra?extra.y:0);
+    s.life=1;
+  }
+
+  function burst(cx,cy,power){
+    for(var i=0;i<seeds.length;i++){
+      var s=seeds[i]; if(!s.att) continue;
+      var dx=s.x-cx, dy=s.y-cy, d=Math.hypot(dx,dy)||1;
+      detach(s,{x:dx/d*power, y:dy/d*power - 30});
+    }
+  }
+
+  var lastT=0;
+  function frame(t){
+    var dt=Math.min(0.05,(t-lastT)/1000)||0.016; lastT=t;
+    if(growT<1){ growT=Math.min(1, growT + dt*0.9); }
+    // mouse speed decays
+    mouse.speed*=0.86;
+
+    ctx.clearRect(0,0,W,H);
+
+    // ---- stem (ascii '|') ----
+    ctx.font=(FS)+'px '+getFont();
+    ctx.fillStyle='rgba(120,120,110,'+(0.5*growT)+')';
+    for(var y=head.y+R*0.5; y<stemBottom; y+=FS*1.05){
+      var sx=head.x + Math.sin(y*0.02)*5;
+      ctx.fillText('|', sx, y);
+    }
+    // a couple of leaves
+    ctx.fillStyle='rgba(120,140,90,'+(0.5*growT)+')';
+    ctx.fillText('\\', head.x-10+Math.sin((stemBottom*0.55)*0.02)*5, stemBottom*0.66);
+    ctx.fillText('/', head.x+12+Math.sin((stemBottom*0.62)*0.02)*5, stemBottom*0.72);
+
+    // ---- head center ----
+    ctx.fillStyle='rgba(199,217,138,'+(0.8*growT)+')';
+    ctx.fillText('o', head.x, head.y);
+
+    var breeze = 34 + Math.sin(t*0.0004)*18;   // slowly shifting wind
+    for(var i=0;i<seeds.length;i++){
+      var s=seeds[i];
+      if(s.att){
+        // position on the head, gentle sway
+        var sway = reduce?0:Math.sin(t*0.0011 + s.sway)*0.05;
+        var a=s.ba+sway, r=s.br*growT;
+        s.x=head.x+Math.cos(a)*r;
+        s.y=head.y+Math.sin(a)*r*0.92;
+        // filament: faint dots from center out
+        ctx.fillStyle='rgba(150,150,140,'+(0.22*growT)+')';
+        for(var k=1;k<=3;k++){
+          var fr=r*(k/4);
+          ctx.fillText('.', head.x+Math.cos(a)*fr, head.y+Math.sin(a)*fr*0.92);
+        }
+        // seed glyph
+        ctx.font=(FS)+'px '+getFont();
+        ctx.fillStyle = s.accent ? 'rgba(199,217,138,'+growT+')' : 'rgba(220,218,207,'+(0.92*growT)+')';
+        ctx.fillText(s.ch, s.x, s.y);
+        // cursor detaches when swept through quickly
+        if(!reduce){
+          var dxm=s.x-mouse.x, dym=s.y-mouse.y, dm=Math.hypot(dxm,dym);
+          if(dm<66 && mouse.speed>4){ if(Math.random()<0.5) detach(s,{x:(dxm/(dm||1))*mouse.speed*3,y:(dym/(dm||1))*mouse.speed*3-20}); }
+        }
+      } else {
+        // free-flying seed
+        if(!reduce){
+          s.vx += breeze*dt;
+          s.vy += -8*dt;                                   // buoyancy
+          s.vx += Math.sin(s.y*0.01 + t*0.001)*22*dt;      // turbulence
+          s.vy += Math.cos(s.x*0.01 + t*0.0013)*14*dt;
+          var dx=s.x-mouse.x, dy=s.y-mouse.y, d2=dx*dx+dy*dy, RR=150;
+          if(d2<RR*RR){ var d=Math.sqrt(d2)||1, f=(1-d/RR)*mouse.speed*6; s.vx+=dx/d*f; s.vy+=dy/d*f; }
+          s.vx*=0.992; s.vy*=0.992;
+          s.x+=s.vx*dt; s.y+=s.vy*dt;
+          s.life-=dt*0.16;
+        }
+        var op=Math.max(0,Math.min(1,s.life));
+        ctx.font=(FS)+'px '+getFont();
+        ctx.fillStyle = s.accent ? 'rgba(199,217,138,'+op+')' : 'rgba(220,218,207,'+op+')';
+        ctx.fillText(op<0.4?'.':s.ch, s.x, s.y);
+        if(s.life<=0 || s.x<-40||s.x>W+40||s.y<-40){ s.att=true; s.life=1; } // recycle back onto head (grows when all home)
+      }
+    }
+
+    // regrow when empty
+    if(!reduce && attachedCount()===0){ growT=0; }
+    // counter
+    var ac=attachedCount();
+    var cel=document.getElementById('count'); if(cel) cel.textContent=ac+' / '+TOTAL;
+    var rel=document.getElementById('released'); if(rel) rel.textContent=released;
+
+    requestAnimationFrame(frame);
+  }
+
+  var _font=null;
+  function getFont(){ if(!_font){ _font=getComputedStyle(document.body).fontFamily; } return _font; }
+
+  // ---- input ----
+  addEventListener('pointermove',function(e){
+    mouse.px=mouse.x; mouse.py=mouse.y; mouse.x=e.clientX; mouse.y=e.clientY;
+    mouse.speed=Math.hypot(mouse.x-mouse.px, mouse.y-mouse.py);
+  },{passive:true});
+  addEventListener('pointerdown',function(e){ burst(e.clientX, e.clientY, 120); });
+  var lastScroll=window.pageYOffset||0;
+  addEventListener('scroll',function(){
+    var y=window.pageYOffset||0, dv=Math.abs(y-lastScroll); lastScroll=y;
+    if(reduce) return;
+    var n=Math.min(seeds.length, Math.round(dv*0.4));
+    for(var i=0;i<seeds.length && n>0;i++){ if(seeds[i].att){ detach(seeds[i],{x:(Math.random()-0.3)*60,y:-40-Math.random()*40}); n--; } }
+  },{passive:true});
+
+  // ---- wish console: send the whole head off ----
+  var wi=document.getElementById('wishInput'), wh=document.getElementById('wishHint');
+  if(wi){
+    wi.addEventListener('keydown',function(e){
+      if(e.key==='Enter' && wi.value.trim()){
+        burst(head.x, head.y, 200);
+        wh.innerHTML='sent · <b>“'+wi.value.trim().replace(/[<>&]/g,'')+'”</b> is on the wind.';
+        wi.value='';
+      }
+    });
+  }
+
+  // ---- title decode shimmer ----
+  (function(){
+    if(reduce) return;
+    var el=document.getElementById('title'), target=el.textContent, chars='!<>-_\\/[]{}=+*^?#';
+    var out=target.split(''), frame=0, done=Array(target.length).fill(false);
+    var iv=setInterval(function(){
+      frame++;
+      var s='';
+      for(var i=0;i<target.length;i++){
+        if(done[i]||target[i]===' '){ s+=target[i]; continue; }
+        if(frame> i*3+ (Math.random()*6)){ done[i]=true; s+=target[i]; }
+        else s+=chars[(Math.random()*chars.length)|0];
+      }
+      el.textContent=s;
+      if(done.every(Boolean)){ el.textContent=target; clearInterval(iv); }
+    },40);
+  })();
+
+  // ---- reveal ----
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.style.opacity=1;e.target.style.transform='none';io.unobserve(e.target);}});},{threshold:.12});
+  [].forEach.call(document.querySelectorAll('.reveal'),function(el){el.style.opacity=0;el.style.transform='translateY(20px)';el.style.transition='opacity .9s ease, transform .9s ease';io.observe(el);});
+
+  addEventListener('resize',resize);
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
