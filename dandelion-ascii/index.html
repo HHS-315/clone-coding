@@ -153,39 +153,52 @@ footer{position:relative;z-index:2;padding:60px 0 46px;border-top:1px solid var(
     W=innerWidth; H=innerHeight;
     cv.style.width=W+'px'; cv.style.height=H+'px';
     cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0);
-    FS=Math.max(10,Math.min(14,W/110));
+    FS=Math.max(9,Math.min(13,W/120));
     ctx.textAlign='center'; ctx.textBaseline='middle';
-    cx=W*0.5; cy=H*0.58; maxR=Math.min(W,H)*0.27; stemBottom=H*1.0;
+    cx=W*0.5; cy=H*0.55; maxR=Math.min(W,H)*0.28; stemBottom=H*1.0;
     build();
   }
 
+  function seedPt(ang,r,ch,seed,tuft,accent){
+    pts.push({ang:ang,r:r,ch:ch,seed:seed,tuft:tuft,state:'on',
+      x:cx+Math.cos(ang)*r,y:cy+Math.sin(ang)*r*0.95,vx:0,vy:0,a:1,
+      sway:Math.random()*6.28,regrow:0,accent:accent,stem:false});
+  }
+  function stemPt(off,y0,ch,al){ pts.push({stem:true,off:off,y0:y0,ch:ch,al:al,x:cx+off,y:y0,state:'stem',a:1}); }
+  function leaf(y0,dir){
+    for(var k=0;k<9;k++){ stemPt(dir*(FS*0.6+k*FS*0.6), y0-k*FS*0.5, dir<0?'\\':'/', Math.max(0.15,0.55-k*0.04)); }
+  }
   function build(){
     pts.length=0;
     var big = W>=760;
-    var rays = big?120:70;
-    var steps = big?12:8;                 // dots per filament → density
+    var rays = big?136:78;                 // more filaments → denser clock
+    var steps = big?13:8;
     for(var i=0;i<rays;i++){
-      var ang=(i/rays)*Math.PI*2 + (Math.random()-0.5)*0.03;
-      var len=maxR*(0.86+Math.random()*0.2);   // organic radius per ray
+      var ang=(i/rays)*Math.PI*2 + (Math.random()-0.5)*0.022;
+      var len=maxR*(0.84+Math.random()*0.22);          // organic sphere edge
       for(var j=1;j<=steps;j++){
-        var t=j/steps;
-        var r=len*Math.pow(t,0.9);              // pack denser toward the rim
-        var seed=(j>=steps-1);
-        pts.push({ang:ang, r:r, ch: seed?pick(SEED):pick(FIL), seed:seed,
-                  state:'on', x:cx+Math.cos(ang)*r, y:cy+Math.sin(ang)*r*0.95,
-                  vx:0,vy:0, a:1, sway:Math.random()*6.28, regrow:0,
-                  accent: seed && Math.random()<0.16, stem:false});
+        var t=j/steps, r=len*Math.pow(t,0.88), seed=(j>=steps-1);
+        seedPt(ang, r, seed?pick(SEED):pick(FIL), seed, false, seed&&Math.random()<0.15);
+        if(seed && big){                                // fluffy pappus tuft at each tip
+          for(var s=0;s<2;s++){ seedPt(ang+(Math.random()-0.5)*0.14, r*(0.9+Math.random()*0.12), pick(FIL), false, true, false); }
+        }
       }
     }
-    // dense little core (receptacle)
-    for(var c=0;c<14;c++){
-      var aa=Math.random()*6.28, rr=Math.random()*maxR*0.1;
-      pts.push({ang:aa,r:rr,ch:pick(FIL),seed:false,state:'on',x:cx+Math.cos(aa)*rr,y:cy+Math.sin(aa)*rr,vx:0,vy:0,a:1,sway:Math.random()*6.28,regrow:0,accent:false,stem:false});
+    // dense core (receptacle)
+    for(var c=0;c<16;c++){ var aa=Math.random()*6.28; seedPt(aa, Math.random()*maxR*0.09, pick(FIL), false, false, false); }
+    // ---- thick tapered stem: several columns widening toward the base ----
+    var topY=cy+maxR*0.72, botY=stemBottom;
+    for(var y=topY; y<botY; y+=FS*1.0){
+      var tt=(y-topY)/(botY-topY);
+      var halfW=(0.8+tt*3.6)*FS*0.5;
+      var cols=Math.max(2, Math.round(halfW*2/(FS*0.52)));
+      for(var k=0;k<cols;k++){
+        var fx=-halfW + (cols<=1?0:(k/(cols-1))*halfW*2), edge=(k===0||k===cols-1);
+        stemPt(fx, y, edge?'|':(Math.random()<0.28?':':'|'), edge?0.55:0.82);
+      }
     }
-    // stem (stays put)
-    for(var y=cy+maxR*0.5; y<stemBottom; y+=FS*1.15){
-      pts.push({sx:cx,y0:y,ch:(Math.random()<0.55?'|':pick(FIL)),seed:false,state:'stem',x:cx,y:y,vx:0,vy:0,a:1,sway:0,regrow:0,accent:false,stem:true});
-    }
+    leaf(topY+(botY-topY)*0.30,-1);
+    leaf(topY+(botY-topY)*0.46, 1);
     N=pts.length;
     var tot=document.getElementById('total'); if(tot) tot.textContent=N;
   }
@@ -194,9 +207,10 @@ footer{position:relative;z-index:2;padding:60px 0 46px;border-top:1px solid var(
     if(p.state!=='on') return;
     p.state='fly';
     var ang=Math.atan2(p.y-mouse.y, p.x-mouse.x);
-    var sp=50+Math.random()*60+ (mouse.speed*2);
-    p.vx=Math.cos(ang)*sp*0.5 + 46 + (ex?ex.x:0);   // away from cursor + breeze
-    p.vy=Math.sin(ang)*sp*0.5 - 26 + (ex?ex.y:0);
+    var sp=12+Math.random()*16;                       // gentle lift-off, no pop
+    p.vx=Math.cos(ang)*sp + 7 + (ex?ex.x:0);          // ease away from cursor + soft breeze
+    p.vy=Math.sin(ang)*sp - 11 + (ex?ex.y:0);
+    p.spin=Math.random()*6.28;
   }
   function shockwave(power){
     for(var i=0;i<pts.length;i++){ var p=pts[i]; if(p.state!=='on') continue;
@@ -224,9 +238,9 @@ footer{position:relative;z-index:2;padding:60px 0 46px;border-top:1px solid var(
       var p=pts[i];
 
       if(p.state==='stem'){
-        var hx=p.sx+Math.sin(p.y0*0.02+t*0.0005)*5;
+        var hx=cx + p.off + Math.sin(p.y0*0.011 + t*0.0004)*9;
         p.x+=(hx-p.x)*Math.min(1,0.2*dtf);
-        ctx.fillStyle='rgba(150,155,120,'+(0.5)+')';
+        ctx.fillStyle='rgba(150,163,108,'+p.al+')';
         ctx.fillText(p.ch, p.x, p.y0);
         continue;
       }
@@ -241,20 +255,20 @@ footer{position:relative;z-index:2;padding:60px 0 46px;border-top:1px solid var(
         // hover peels seeds loose (gradually)
         if(!reduce){
           var dx=p.x-mouse.x, dy=p.y-mouse.y, d=Math.hypot(dx,dy);
-          if(d<DET){ var f=1-d/DET; if(Math.random() < f*(0.05+mouse.speed*0.02)*dtf) detach(p); }
+          if(d<DET){ var f=1-d/DET; f*=f; if(Math.random() < f*(0.028+mouse.speed*0.012)*dtf) detach(p); }
         }
         if(p.a>0.3) on++;
       }
       else if(p.state==='fly'){
         if(!reduce){
-          p.vx+=breeze*dtf; p.vy+=-8*dtf;
-          p.vx+=Math.sin(p.y*0.01+t*0.001)*20*dtf;
-          p.vy+=Math.cos(p.x*0.01+t*0.0013)*12*dtf;
-          var mx=p.x-mouse.x,my=p.y-mouse.y,d2=mx*mx+my*my,RR=150;
-          if(d2<RR*RR){ var dd=Math.sqrt(d2)||1,ff=(1-dd/RR)*mouse.speed*5; p.vx+=mx/dd*ff; p.vy+=my/dd*ff; }
-          p.vx*=Math.pow(0.99,dtf); p.vy*=Math.pow(0.99,dtf);
+          p.vx+=breeze*0.5*dtf; p.vy+=-6*dtf;                          // softer breeze + buoyancy
+          p.vx+=Math.sin(p.y*0.008+t*0.0009+(p.spin||0))*9*dtf;        // gentle sway
+          p.vy+=Math.cos(p.x*0.008+t*0.001)*6*dtf;
+          var mx=p.x-mouse.x,my=p.y-mouse.y,d2=mx*mx+my*my,RR=140;
+          if(d2<RR*RR){ var dd=Math.sqrt(d2)||1,ff=(1-dd/RR)*mouse.speed*3; p.vx+=mx/dd*ff; p.vy+=my/dd*ff; }
+          p.vx*=Math.pow(0.985,dtf); p.vy*=Math.pow(0.985,dtf);        // more glide
           p.x+=p.vx*dtf; p.y+=p.vy*dtf;
-          p.a-=0.006*dtf;
+          p.a-=0.0035*dtf;                                             // slower fade
         } else { p.a-=0.05; }
         if(p.a<=0 || p.x<-40||p.x>W+40||p.y<-40){ p.state='gone'; p.regrow=t + 2000 + Math.random()*3500; p.a=0; }
       }
