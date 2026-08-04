@@ -167,6 +167,23 @@ a{color:inherit;text-decoration:none}
 .can__ing{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px 2px var(--blue)}
 
 /* ============================================================
+   3D DEPTH SCENE (scroll-driven layered parallax)
+   ============================================================ */
+.depth{position:relative;height:360vh;background:#01061f}
+.depth__stage{position:sticky;top:0;height:100svh;overflow:hidden;perspective:1200px}
+.depth__layer{position:absolute;inset:0;will-change:transform;transform-origin:50% 100%;backface-visibility:hidden}
+.depth__layer[data-origin="center"]{transform-origin:50% 42%}
+.depth__sky{position:absolute;inset:0;background:linear-gradient(180deg,#01061f 0%,#04164a 52%,#0a2a7a 100%)}
+.depth__stars{position:absolute;inset:0}
+.depth__moon{position:absolute;top:15%;left:50%;width:min(30vh,300px);transform:translateX(-50%);filter:drop-shadow(0 0 55px rgba(37,117,246,.45))}
+.ridge{position:absolute;bottom:0;left:-8%;width:116%;height:auto;display:block}
+.depth__cap{position:absolute;left:50%;top:34%;transform:translateX(-50%);text-align:center;z-index:6;width:92%;will-change:transform,opacity}
+.depth__cap h2{font-family:var(--font-display);font-size:clamp(42px,9vw,120px);line-height:.94;margin-top:12px}
+.depth__hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.24em;text-transform:uppercase;opacity:.6;z-index:6}
+.win{fill:#ffd27a}
+.win-glow{fill:#ffd27a;opacity:.28}
+
+/* ============================================================
    STAGES (sticky tunnel)
    ============================================================ */
 .stages{position:relative;height:460vh;background:var(--ink)}
@@ -331,6 +348,73 @@ footer{background:var(--ink);padding:70px var(--pad) 40px;border-top:1px solid r
         <span>You spend a third of your life asleep. It is not lost time — it is the hours your body rebuilds memory, mood and metabolism.</span>
         <span>This is a quiet guide to what actually happens after the lights go out.</span>
       </div>
+    </div>
+  </section>
+
+  <!-- 3D DEPTH SCENE -->
+  <section class="depth" id="depth" aria-label="Scroll-driven 3D parallax night scene">
+    <div class="depth__stage" id="depthStage">
+
+      <!-- L0 · sky + stars (farthest) -->
+      <div class="depth__layer" data-origin="center" data-speed="0" data-scale="0" data-mouse="3">
+        <div class="depth__sky"></div>
+        <div class="depth__stars" id="depthStars"></div>
+      </div>
+
+      <!-- L1 · moon -->
+      <div class="depth__layer" data-origin="center" data-speed="-24" data-scale="0.06" data-mouse="7">
+        <svg class="depth__moon" viewBox="0 0 200 200" aria-hidden="true">
+          <defs><radialGradient id="dm" cx="38%" cy="34%" r="75%">
+            <stop offset="0%" stop-color="#fefaf0"/><stop offset="62%" stop-color="#f2e3bd"/><stop offset="100%" stop-color="#c6b184"/>
+          </radialGradient></defs>
+          <circle cx="100" cy="100" r="82" fill="url(#dm)"/>
+          <circle cx="74" cy="72" r="12" fill="#000" opacity=".06"/>
+          <circle cx="128" cy="98" r="18" fill="#000" opacity=".05"/>
+          <circle cx="94" cy="130" r="9" fill="#000" opacity=".06"/>
+        </svg>
+      </div>
+
+      <!-- L2 · far ridge -->
+      <div class="depth__layer" data-speed="70" data-scale="0.12" data-mouse="10">
+        <svg class="ridge" viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,320 C240,258 430,300 720,268 C1010,236 1210,300 1440,258 L1440,500 L0,500 Z" fill="#0d2f86"/>
+        </svg>
+      </div>
+
+      <!-- L3 · mid hills -->
+      <div class="depth__layer" data-speed="190" data-scale="0.22" data-mouse="20">
+        <svg class="ridge" viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,378 C300,318 520,402 800,360 C1080,320 1250,392 1440,352 L1440,500 L0,500 Z" fill="#08205f"/>
+        </svg>
+      </div>
+
+      <!-- L4 · near hill + cabin -->
+      <div class="depth__layer" data-speed="430" data-scale="0.45" data-mouse="32">
+        <svg class="ridge" viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,446 C260,404 540,474 840,432 C1120,393 1300,458 1440,432 L1440,500 L0,500 Z" fill="#04123f"/>
+          <g transform="translate(986,398)">
+            <ellipse class="win-glow" cx="23" cy="30" rx="40" ry="26"/>
+            <rect x="2" y="14" width="44" height="30" fill="#020c2c"/>
+            <path d="M-6,16 L24,-6 L54,16 Z" fill="#03102f"/>
+            <rect class="win" x="17" y="24" width="13" height="15"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- L5 · foreground pines (nearest) -->
+      <div class="depth__layer" data-speed="780" data-scale="0.85" data-mouse="48">
+        <svg class="ridge" viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,500 L0,476 L1440,476 L1440,500 Z" fill="#010a24"/>
+          <path d="M150,478 L86,478 L124,430 L100,430 L140,382 L114,382 L160,326 L206,382 L180,382 L220,430 L196,430 L234,478 L150,478 Z" fill="#010a24"/>
+          <path d="M1290,478 L1236,478 L1268,438 L1248,438 L1282,398 L1262,398 L1300,352 L1338,398 L1318,398 L1352,438 L1332,438 L1364,478 L1290,478 Z" fill="#010a24"/>
+        </svg>
+      </div>
+
+      <div class="depth__cap" id="depthCap">
+        <span class="eyebrow" style="justify-content:center">Depth on scroll</span>
+        <h2 class="serif">Descend into<br/>the night.</h2>
+      </div>
+      <div class="depth__hint">Move your cursor · keep scrolling</div>
     </div>
   </section>
 
@@ -660,9 +744,54 @@ footer{background:var(--ink);padding:70px var(--pad) 40px;border-top:1px solid r
     }
   }
 
+  /* ---------- 3D DEPTH SCENE ---------- */
+  var depthSec=document.getElementById('depth'),
+      depthStage=document.getElementById('depthStage'),
+      depthCap=document.getElementById('depthCap'),
+      dLayers=depthStage?[].slice.call(depthStage.querySelectorAll('.depth__layer')):[],
+      mx=0,my=0;
+  // seed a starfield into the sky layer
+  (function(){
+    var ds=document.getElementById('depthStars'); if(!ds)return;
+    var f=document.createDocumentFragment();
+    for(var j=0;j<95;j++){
+      var st=document.createElement('span');st.className='star';
+      var z=Math.random()*1.7+.6;
+      st.style.width=z+'px';st.style.height=z+'px';
+      st.style.left=Math.random()*100+'%';st.style.top=Math.random()*72+'%';
+      st.style.animationDelay=(Math.random()*4)+'s';
+      f.appendChild(st);
+    }
+    ds.appendChild(f);
+  })();
+  function onDepth(){
+    if(!depthStage)return;
+    var r=depthSec.getBoundingClientRect();
+    if(r.bottom<-40||r.top>innerHeight+40)return;
+    var total=depthSec.offsetHeight-innerHeight;
+    var p=Math.min(1,Math.max(0,(-r.top)/(total||1)));
+    for(var k=0;k<dLayers.length;k++){
+      var l=dLayers[k],
+          sp=+l.getAttribute('data-speed'),
+          sc=+l.getAttribute('data-scale'),
+          mo=+l.getAttribute('data-mouse');
+      var ty=p*sp, s=1+p*sc, tx=mx*mo, tym=my*mo*0.4;
+      l.style.transform='translate3d('+tx.toFixed(2)+'px,'+(ty+tym).toFixed(2)+'px,0) scale('+s.toFixed(3)+')';
+    }
+    depthCap.style.opacity=(1-Math.min(1,p*1.7)).toFixed(3);
+    depthCap.style.transform='translateX(-50%) translateY('+(-p*90).toFixed(1)+'px)';
+  }
+  if(depthStage && !reduce){
+    addEventListener('pointermove',function(e){
+      mx=(e.clientX/innerWidth-.5)*2;
+      my=(e.clientY/innerHeight-.5)*2;
+      requestAnimationFrame(onDepth);
+    },{passive:true});
+  }
+
   /* ---------- rAF loop ---------- */
   var ticking=false;
-  function loop(){ onScrollTop(); onScrollFX(); onStages(); ticking=false; }
+  function loop(){ onScrollTop(); onScrollFX(); onStages(); onDepth(); ticking=false; }
   addEventListener('scroll',function(){ if(!ticking){ticking=true;requestAnimationFrame(loop);} },{passive:true});
   addEventListener('resize',loop);
   // init
